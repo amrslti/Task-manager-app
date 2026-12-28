@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState  , memo} from "react"
 
 function Navbar({ handleOpenModal, setPriorityFilter, setSortOrder, handleisOpenStatistics }) {
     const [isOpenFilter, setIsOpenFilter] = useState(false)
@@ -56,4 +56,4 @@ function Navbar({ handleOpenModal, setPriorityFilter, setSortOrder, handleisOpen
         </div>
     )
 }
-export default Navbar
+export default memo (Navbar)

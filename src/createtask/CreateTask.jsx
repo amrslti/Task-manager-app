@@ -1,6 +1,8 @@
 import { useState } from "react"
+import useTaskStore from "../store/taskStore"
 
-function CreateTask({ handleCloseModal, dispatch }) {
+function CreateTask({ handleCloseModal }) {
+    const addTask  = useTaskStore((state)=>state.addTask)
     const [title, setTitle] = useState("")
     const [description, setDescription] = useState("")
     const [priority, setPriority] = useState("")
@@ -13,10 +15,8 @@ function CreateTask({ handleCloseModal, dispatch }) {
             priority: priority,
             status: status,
         };
-        dispatch({
-            type: "ADD_TASK",
-            payload: newTask,
-        });
+        addTask(newTask)
+   
     };
     return (
         <div className="flex items-center fixed inset-0 z-50 justify-center bg-black/50">

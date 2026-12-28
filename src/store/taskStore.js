@@ -1,9 +1,7 @@
-import { createContext, useReducer } from "react";
-export const TaskContext = createContext();
-import taskReducer from "../reducer/taskReducer";
-
-export function TaskProvider({ children }) {
-    const intialTasks = [{
+import { create } from "zustand";
+const useTaskStore = create((set)=>({
+    tasks : [
+        {
         id: 1,
         title: "Design homepage",
         description: "Redsign new homepage UI and UX content",
@@ -102,11 +100,26 @@ export function TaskProvider({ children }) {
 
 
     }
-    ];
-    const [tasks, dispatch] = useReducer(taskReducer, intialTasks);
-    return (
-        <TaskContext.Provider value={{ tasks, dispatch }}>
-            {children}
-        </TaskContext.Provider>
-    );
-}
+    
+    ],
+    addTask:(newTask)=>
+        set((state)=>({
+            tasks:[...state.tasks,newTask]
+        })),
+    deleteTask:(taskId)=>
+        set((state)=>({
+            tasks: state.tasks.filter((task)=>task.id !== taskId)
+        })),
+    changeStatus:(taskId , newStatus)=>
+        set((state)=>({
+            tasks:state.tasks.map((task)=>
+            task.id ===taskId?{...task,status:newStatus}:task)
+        })),
+    editTask:(taskId , updatedData)=>
+        set((state)=>({
+            tasks:state.tasks.map((task)=>task.id === taskId?{...task , ...updatedData}:task)
+        }))         
+
+    
+}));
+export default useTaskStore

@@ -1,7 +1,7 @@
 import Done from "../done/Done"
 import InProgress from "../progress/InProgress"
 import Todo from "../to do/To do"
-
+import { memo } from "react"
 function TaskProgram({ priorityFilter, sortOrder, handleOpenEdit, handleEditTask }) {
 
 
@@ -14,4 +14,4 @@ function TaskProgram({ priorityFilter, sortOrder, handleOpenEdit, handleEditTask
         </div>
     )
 }
-export default TaskProgram
+export default memo (TaskProgram)

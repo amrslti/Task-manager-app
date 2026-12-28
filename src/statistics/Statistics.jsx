@@ -1,12 +1,18 @@
-import { useContext } from "react"
-import { TaskContext } from "../context/TaskContext"
+import { useMemo } from "react"
+import useTaskStore from "../store/taskStore";
 
 function Statistics({ handleisOpenStatistics }) {
-    const { tasks } = useContext(TaskContext)
-    const totalTasks = tasks.length;
-    const todoTasks = tasks.filter((task) => task.status === "todo").length;
-    const progressTasks = tasks.filter((task) => task.status === "progress").length;
-    const doneTasks = tasks.filter((task) => task.status === "done").length;
+    const data = useTaskStore((state)=>state.tasks);
+
+    const stats = useMemo(() => {
+        return {
+             totalTasks : data.length,
+             todoTasks : data.filter((task) => task.status === "todo").length,
+             progressTasks : data.filter((task) => task.status === "progress").length,
+             doneTasks : data.filter((task) => task.status === "done").length,
+        }
+    } , [data]);
+
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
             <div className="w-150 h-80 bg-white rounded-2xl p-4">
@@ -20,10 +26,10 @@ function Statistics({ handleisOpenStatistics }) {
 
                 </div>
                 <div className="grid grid-cols-2 gap-4 mt-10">
-                    <div className="rounded-xl bg-gray-200 p-6"> Total Tasks {totalTasks}</div>
-                    <div className="rounded-xl bg-blue-200 p-6">To Do {todoTasks}</div>
-                    <div className="rounded-xl bg-orange-200 p-6">In Progress {progressTasks}</div>
-                    <div className="rounded-xl bg-green-200 p-6"> Done {doneTasks}</div>
+                    <div className="rounded-xl bg-gray-200 p-6"> Total Tasks {stats.totalTasks}</div>
+                    <div className="rounded-xl bg-blue-200 p-6">To Do {stats.todoTasks}</div>
+                    <div className="rounded-xl bg-orange-200 p-6">In Progress {stats.progressTasks}</div>
+                    <div className="rounded-xl bg-green-200 p-6"> Done {stats.doneTasks}</div>
 
                 </div>
 

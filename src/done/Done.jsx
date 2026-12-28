@@ -1,30 +1,38 @@
-import { useContext, useState } from "react"
-import { TaskContext } from "../context/TaskContext"
+import { useMemo, useState , memo } from "react"
+import useTaskStore from "../store/taskStore"
 
 
 
 
 function Done({ priorityFilter, sortOrder, handleOpenEdit, handleEditTask }) {
-    const { tasks, dispatch } = useContext(TaskContext);
-    const filteredTasks = tasks.filter((task) => {
-        return (
-            task.status === "done" && (priorityFilter === "all" || task.priority === priorityFilter)
-        )
-    })
-    const sortedTasks = [...filteredTasks].sort((a, b) => {
-        const priorityOrder = {
-            high: 3,
-            medium: 2,
-            low: 1,
-        };
-        if (sortOrder === "high-low") {
-            return priorityOrder[b.priority] - priorityOrder[a.priority];
-        }
-        if (sortOrder === "low-high") {
-            return priorityOrder[a.priority] - priorityOrder[b.priority];
-        }
-        return 0;
-    })
+    const tasks = useTaskStore((state)=>state.tasks)
+    const deleteTask  = useTaskStore((state)=>state.deleteTask)
+    const changeStatus  = useTaskStore((state)=>state.changeStatus)
+    const filteredTasks = useMemo(() => {
+        return tasks.filter((task) => {
+            return (
+                task.status === "done" && (priorityFilter === "all" || task.priority === priorityFilter)
+            )
+        })
+    }, [tasks, priorityFilter])
+
+    const sortedTasks = useMemo(() => {
+        return [...filteredTasks].sort((a, b) => {
+            const priorityOrder = {
+                high: 3,
+                medium: 2,
+                low: 1,
+            };
+            if (sortOrder === "high-low") {
+                return priorityOrder[b.priority] - priorityOrder[a.priority];
+            }
+            if (sortOrder === "low-high") {
+                return priorityOrder[a.priority] - priorityOrder[b.priority];
+            }
+            return 0;
+        })
+    } , [filteredTasks  , sortOrder])
+
     const [openMenuId, setOpenMenuId] = useState(null)
     const [showStatusMenu, setShowStatusMenu] = useState(false)
     return (
@@ -45,15 +53,15 @@ function Done({ priorityFilter, sortOrder, handleOpenEdit, handleEditTask }) {
                             <button className="text-white bg-blue-500 px-2 rounded-2xl cursor-pointer"
                                 onClick={() => { handleEditTask(task); handleOpenEdit(); setOpenMenuId(false); }}>Edit Task</button>
                             <button className="text-white bg-red-700 px-2 rounded-2xl cursor-pointer"
-                                onClick={() => { dispatch({ type: "Delete_Task", payload: task.id }) }}>Delete Task</button>
+                               onClick={() => deleteTask(task.id)}>Delete Task</button>
                             <button className="text-white bg-green-600 px-2 rounded-2xl cursor-pointer"
                                 onClick={() => setShowStatusMenu(showStatusMenu === task.id ? null : task.id)} >Change status</button>
                             {showStatusMenu === task.id && (
                                 <div className="flex flex-col gap-1 items-end">
                                     <button className="text-white bg-blue-600 px-2 rounded-2xl cursor-pointer mt-3"
-                                        onClick={() => { dispatch({ type: "Change_status", payload: { id: task.id, status: "todo" } }) }}>To Do</button>
+                                         onClick={() =>changeStatus(task.id , "todo")}>To Do</button>
                                     <button className="text-white bg-orange-600 px-2 rounded-2xl cursor-pointer"
-                                        onClick={() => { dispatch({ type: "Change_status", payload: { id: task.id, status: "progress" } }) }}>In Progress</button>
+                                        onClick={() =>changeStatus(task.id , "progress")}>In Progress</button>
                                 </div>
                             )}
                         </div>
@@ -75,4 +83,4 @@ function Done({ priorityFilter, sortOrder, handleOpenEdit, handleEditTask }) {
         </div>
     )
 }
-export default Done
+export default memo (Done)

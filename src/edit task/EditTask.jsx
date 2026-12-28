@@ -1,10 +1,12 @@
 import { useState } from "react"
+import useTaskStore from "../store/taskStore"
 
-function EditTask({ handleOpenEdit, task, dispatch }) {
+function EditTask({ handleOpenEdit, task }) {
     const [title, setTitle] = useState(task.title)
     const [description, setDescription] = useState(task.description)
     const [priority, setPriority] = useState(task.priority)
     const [status, setStatus] = useState(task.status)
+    const editTask  = useTaskStore((state)=>state.editTask)
     const saveChanges = () => {
         const updatedTask = {
             ...task,
@@ -13,10 +15,8 @@ function EditTask({ handleOpenEdit, task, dispatch }) {
             priority,
             status,
         };
-        dispatch({
-            type: "EDIT_TASK",
-            payload: updatedTask
-        })
+        editTask(task.id  ,updatedTask)
+
     }
 
     return (
